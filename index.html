@@ -7,92 +7,120 @@
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="assets/photo/st1.png">
 </head>
 <body>
 
     <div class="main-wrapper">
 
-        <nav class="glass-sidebar">
-            <div class="menu-item tooltip" data-target="modal-timer">
-                <img src="assets/photo/clock.png" alt="Timer Settings">
-                <span class="tooltiptext">Atur Waktu</span>
-            </div>
-            <div class="menu-item tooltip" data-target="modal-music">
-                <img src="assets/photo/walkman.png" alt="Music Player">
-                <span class="tooltiptext">Putar Musik</span>
-            </div>
-            <div class="menu-item tooltip" data-target="modal-notes">
-                <img src="assets/photo/analyst.png" alt="Add Notes">
-                <span class="tooltiptext">Buat Catatan</span>
-            </div>
-        </nav>
-
-        <div class="central-container">
-             <header>
-                <h1>MeowFocus</h1>
-                <p id="status-text">Siap untuk produktif hari ini?</p>
+        <div class="dashboard-intro" id="dashboard-view">
+            <header class="dashboard-header">
+                <h1>Hai, MeowFocus di sini! 👋</h1>
+                <p>Apa agenda produktifmu hari ini?</p>
             </header>
 
-            <div class="mascot-container">
-                <div class="circle-bg"></div>
-                <img src="assets/photo/telentang3.png" id="mascot-img" alt="Mascot Cat">
+            <div class="main-menu-grid">
+                <div class="menu-card glass-effect tooltip" data-target="modal-timer">
+                    <img src="assets/photo/clock.png" alt="Timer">
+                    <h3>Set Timer</h3>
+                    <span class="tooltiptext">Atur waktu fokusmu</span>
+                </div>
+                <div class="menu-card glass-effect tooltip" data-target="modal-music">
+                    <img src="assets/photo/walkman.png" alt="Music">
+                    <h3>Play Music</h3>
+                    <span class="tooltiptext">Pilih lagu penyemangat</span>
+                </div>
+                <div class="menu-card glass-effect tooltip" data-target="modal-notes">
+                    <img src="assets/photo/analyst.png" alt="Notes">
+                    <h3>Buat Catatan</h3>
+                    <span class="tooltiptext">Tulis target hari ini</span>
+                </div>
             </div>
 
-            <div class="timer-display">
-                <span id="minutes">30</span>:<span id="seconds">00</span>
-            </div>
-
-            <div class="controls">
-                <button id="btn-start" class="btn primary pulse-effect">Mulai Belajar</button>
-                <button id="btn-reset" class="btn secondary">Reset</button>
-            </div>
-
-            <div class="modals-container">
-                
-                <div id="modal-timer" class="glass-modal hidden">
-                    <h3>🕒 Pengaturan Waktu</h3>
-                    <div class="settings-panel">
-                        <div class="input-group">
-                            <label>Fokus (Menit)</label>
-                            <input type="number" id="study-time" value="30" min="1">
-                        </div>
-                        <div class="input-group">
-                            <label>Istirahat (Menit)</label>
-                            <input type="number" id="break-time" value="10" min="1">
-                        </div>
-                    </div>
-                    <button class="btn-close-modal">Tutup</button>
+            <div class="activity-reminders">
+                <p>Jangan lupa istirahat sejenak untuk...</p>
+                <div class="reminder-icons">
+                    <img src="assets/photo/muslim.png" class="reminder-btn tooltip" data-reminder="ibadah" alt="Ibadah">
+                    <img src="assets/photo/sushi.png" class="reminder-btn tooltip" data-reminder="makan" alt="Makan">
+                    <img src="assets/photo/gaming.png" class="reminder-btn tooltip" data-reminder="game" alt="Main Game">
+                    <img src="assets/photo/communication.png" class="reminder-btn tooltip" data-reminder="chat" alt="Hubungi Ayang">
                 </div>
-
-                <div id="modal-music" class="glass-modal music-modal hidden">
-                    <h3>🎧 Meow Playlist</h3>
-                    
-                    <div class="now-playing-bar hidden" id="now-playing-bar">
-                        <div class="np-info">
-                            <img src="" id="np-cover" alt="cover">
-                            <span id="np-title">Song Title</span>
-                        </div>
-                        <button id="btn-global-pause"><i class="fas fa-pause"></i></button>
-                    </div>
-
-                    <ul class="tracklist">
-                        </ul>
-                    <button class="btn-close-modal">Tutup Player</button>
-                </div>
-
-                <div id="modal-notes" class="glass-modal hidden">
-                    <h3>📝 Tambah Catatan Pin</h3>
-                    <textarea id="note-input" placeholder="Tulis catatan pentingmu di sini..."></textarea>
-                    <button id="btn-add-note" class="btn primary small">Tempel Catatan!</button>
-                    <button class="btn-close-modal">Batal</button>
-                </div>
-
             </div>
         </div>
 
-        <div class="floating-notes-container" id="notes-container">
+
+        <div class="focus-mode-wrapper hidden" id="focus-view">
+            
+            <div class="central-container glass-effect">
+                 <header>
+                    <h1>MeowFocus Mode</h1>
+                    <p id="status-text">Siap untuk produktif?</p>
+                </header>
+
+                <div class="mini-music-player hidden" id="focus-music-info">
+                    <i class="fas fa-music bouncing-note"></i>
+                    <span id="focus-track-title">Tidak ada musik</span>
+                </div>
+
+                <div class="mascot-container">
+                    <div class="circle-bg"></div>
+                    <img src="assets/photo/telentang3.png" id="mascot-img" alt="Mascot Cat">
+                </div>
+
+                <div class="timer-display">
+                    <span id="minutes">30</span>:<span id="seconds">00</span>
+                </div>
+
+                <div class="controls">
+                    <button id="btn-pause-resume" class="btn primary icon-btn"><i class="fas fa-pause"></i> Pause</button>
+                    <button id="btn-reset-to-dashboard" class="btn secondary icon-btn"><i class="fas fa-arrow-left"></i> Kembali ke Menu</button>
+                </div>
             </div>
+
+            <div class="floating-notes-container" id="notes-container">
+                </div>
+        </div>
+
+
+        <div class="modals-container hidden" id="main-modals-container">
+            
+            <div id="modal-timer" class="glass-modal settings-modal hidden">
+                <h3>🕒 Mulai Sesi Fokus</h3>
+                <div class="settings-panel">
+                    <div class="input-group">
+                        <label>Fokus (Menit)</label>
+                        <input type="number" id="study-time" value="30" min="1">
+                    </div>
+                    <div class="input-group">
+                        <label>Istirahat (Menit)</label>
+                        <input type="number" id="break-time" value="10" min="1">
+                    </div>
+                </div>
+                <button id="btn-start-focus" class="btn primary pulse-effect" style="width: 100%; margin-top: 20px;">Mulai Belajar Sekarang!</button>
+                <button class="btn-close-modal">Batal</button>
+            </div>
+
+            <div id="modal-music" class="glass-modal music-modal hidden">
+                <h3>🎧 Meow Playlist</h3>
+                <ul class="tracklist">
+                    </ul>
+                <button class="btn-close-modal">Tutup Player</button>
+            </div>
+
+            <div id="modal-notes" class="glass-modal hidden">
+                <h3>📝 Tambah Catatan Pin</h3>
+                <textarea id="note-input" placeholder="Tulis catatan pentingmu di sini..."></textarea>
+                <button id="btn-add-note" class="btn primary small" style="width: 100%;">Tempel Catatan!</button>
+                <button class="btn-close-modal">Batal</button>
+            </div>
+
+            <div id="modal-reminder-popup" class="glass-modal reminder-popup hidden">
+                <h3 id="reminder-title">Pengingat!</h3>
+                <img src="" id="reminder-image" alt="Reminder" style="max-width: 200px; border-radius: 15px; margin: 15px auto; display: block;">
+                <p id="reminder-message" style="text-align: center; color: #EFA69D; font-weight: bold;"></p>
+                <button class="btn-close-modal">Oke, siap!</button>
+            </div>
+
+        </div>
 
     </div>
 

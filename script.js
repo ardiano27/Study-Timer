@@ -1,36 +1,49 @@
 // --- ELEMEN DOM ---
+// Views
+const dashboardView = document.getElementById('dashboard-view');
+const focusView = document.getElementById('focus-view');
+const mainModalsContainer = document.getElementById('main-modals-container');
+
+// Dashboard Elements
+const menuCards = document.querySelectorAll('.menu-card');
+const reminderBtns = document.querySelectorAll('.reminder-btn');
+
+// Focus Mode Elements
 const mascotImg = document.getElementById('mascot-img');
 const statusText = document.getElementById('status-text');
 const minutesDisplay = document.getElementById('minutes');
 const secondsDisplay = document.getElementById('seconds');
-const btnStart = document.getElementById('btn-start');
-const btnReset = document.getElementById('btn-reset');
-const studyInput = document.getElementById('study-time');
-const breakInput = document.getElementById('break-time');
+const btnPauseResume = document.getElementById('btn-pause-resume');
+const btnResetToDashboard = document.getElementById('btn-reset-to-dashboard');
+const focusMusicInfo = document.getElementById('focus-music-info');
+const focusTrackTitle = document.getElementById('focus-track-title');
 
-// Modals & Menu
-const menuItems = document.querySelectorAll('.menu-item');
+// Modals & Inputs
 const modals = document.querySelectorAll('.glass-modal');
 const closeModalBtns = document.querySelectorAll('.btn-close-modal');
+const btnStartFocus = document.getElementById('btn-start-focus');
+const studyInput = document.getElementById('study-time');
+const breakInput = document.getElementById('break-time');
+const noteInput = document.getElementById('note-input');
+const btnAddNote = document.getElementById('btn-add-note');
+const notesContainer = document.getElementById('notes-container');
+
+// Reminder Modal Elements
+const modalReminderPopup = document.getElementById('modal-reminder-popup');
+const reminderImage = document.getElementById('reminder-image');
+const reminderTitle = document.getElementById('reminder-title');
+const reminderMessage = document.getElementById('reminder-message');
 
 // Music Player Elements
 const audioPlayer = document.getElementById('audio-player');
 const tracklistElement = document.querySelector('.tracklist');
-const nowPlayingBar = document.getElementById('now-playing-bar');
-const npTitle = document.getElementById('np-title');
-const npCover = document.getElementById('np-cover');
-const btnGlobalPause = document.getElementById('btn-global-pause');
-
-// Notes Elements
-const noteInput = document.getElementById('note-input');
-const btnAddNote = document.getElementById('btn-add-note');
-const notesContainer = document.getElementById('notes-container');
 
 // --- VARIABEL GLOBAL ---
 let timerInterval;
 let timeLeft;
 let isStudyMode = true;
 let isRunning = false;
+let isPaused = false;
 let currentTrackIndex = -1;
 let isPlaying = false;
 
@@ -40,31 +53,50 @@ const IMAGES = {
     study: 'assets/photo/st1.png',
     break: 'assets/photo/restcat.png',
     wakeup: 'assets/photo/screcth2.png',
-    pin: 'assets/photo/pin.png'
+    pin: 'assets/photo/paw.png'
 };
 
-// Data Lagu (Playlist) - Ganti path cover dengan gambarmu
+// Data Pengingat Baru
+const REMINDERS = {
+    ibadah: { img: 'assets/photo/muslim.png', title: 'Waktunya Ibadah', msg: 'Rehat sejenak, tunaikan kewajiban dulu ya! 🙏' },
+    makan: { img: 'assets/photo/sushi.png', title: 'Jangan Lupa Makan', msg: 'Perut kenyang, fokus pun tenang! 🍣' },
+    game: { img: 'assets/photo/gaming.png', title: 'Refreshing Dulu', msg: 'Satu match boleh lah, tapi jangan kebablasan ya! 🎮' },
+    chat: { img: 'assets/photo/communication.png', title: 'Kabar Ayang?', msg: 'Sapa dulu orang tersayang biar semangat! 💬' }
+};
+
+// Data Lagu (Playlist)
 const TRACKS = [
-    { title: "Nature Birds Ambience", src: "assets/audio/naturebirds.mp3", cover: "assets/covers/cover-nature.jpg" },
-    { title: "Calm Rain Sounds", src: "assets/audio/rain.wav", cover: "assets/covers/cover-rain.jpg" },
-    { title: "Scott's Relaxing Piano", src: "assets/audio/piano.mp3", cover: "assets/covers/cover-piano.jpg" },
-    { title: "Cozy Evening Vibes", src: "assets/audio/Evening.mp3", cover: "assets/covers/cover-evening.jpg" }
+    { title: "Nature Birds Ambience", src: "assets/audio/naturebirds.mp3", cover: "assets/covers/bird.jpg" },
+    { title: "Calm Rain Sounds", src: "assets/audio/rain.wav", cover: "assets/covers/rain.jpg" },
+    { title: "Scott's Relaxing Piano", src: "assets/audio/piano.mp3", cover: "assets/covers/piano.jpg" },
+    { title: "Cozy Evening Vibes", src: "assets/audio/Evening.mp3", cover: "assets/covers/evening.jpg" }
 ];
+
+
 // ===========================
-// --- 1. FUNGSI TIMER CORE ---
+// --- 1. VIEW SWITCHING & CORE ---
 // ===========================
+
+function switchView(view) {
+    closeAllModals();
+    if (view === 'focus') {
+        dashboardView.classList.add('hidden');
+        focusView.classList.remove('hidden');
+        // Update info musik di tampilan fokus
+        updateFocusMusicInfo();
+    } else {
+        dashboardView.classList.remove('hidden');
+        focusView.classList.add('hidden');
+        resetTimerState(); // Reset timer jika kembali ke dashboard
+    }
+}
 
 function setMascot(imagePath, animate = false) {
     mascotImg.style.opacity = '0';
     setTimeout(() => {
         mascotImg.src = imagePath;
         mascotImg.style.opacity = '1';
-        // Tambah/hapus animasi bernapas
-        if (animate) {
-            mascotImg.classList.add('breathing-animation');
-        } else {
-            mascotImg.classList.remove('breathing-animation');
-        }
+        animate ? mascotImg.classList.add('breathing-animation') : mascotImg.classList.remove('breathing-animation');
     }, 200);
 }
 
@@ -75,130 +107,169 @@ function updateDisplay(timeInSeconds) {
     secondsDisplay.textContent = s < 10 ? '0' + s : s;
 }
 
-function startTimer() {
-    if (isRunning) return;
-    isRunning = true;
 
-    // Tutup semua modal saat mulai
-    closeAllModals();
+// ===========================
+// --- 2. TIMER LOGIC ---
+// ===========================
+
+// Fungsi ini dipanggil saat tombol "Mulai Belajar Sekarang!" di modal diklik
+function startFocusSession() {
+    // Ambil nilai waktu dari input
+    timeLeft = studyInput.value * 60;
+    isStudyMode = true;
     
-    if (timeLeft === undefined) {
-        timeLeft = (isStudyMode ? studyInput.value : breakInput.value) * 60;
-    }
+    // Pindah ke tampilan fokus
+    switchView('focus');
 
-    if (isStudyMode) {
-        setMascot(IMAGES.study, true); // Aktifkan animasi
-        statusText.textContent = "Ssstt... Fokus mode on! 📚";
-        document.body.style.backgroundColor = "#FDF6E3";
-        btnStart.classList.remove('pulse-effect'); // Hapus efek pulse saat berjalan
-    } else {
-        setMascot(IMAGES.break, false);
-        statusText.textContent = "Zzz... Isi ulang energimu 😴";
-        document.body.style.backgroundColor = "#E3F2FD";
-    }
+    // Setup tampilan awal mode fokus
+    updateDisplay(timeLeft);
+    setMascot(IMAGES.study, true);
+    statusText.textContent = "Ssstt... Fokus mode on! 📚";
+    document.body.style.background = "linear-gradient(135deg, #FDF6E3 0%, #FFF0F0 100%)";
+    
+    // Atur tombol kontrol
+    isRunning = true;
+    isPaused = false;
+    btnPauseResume.innerHTML = '<i class="fas fa-pause"></i> Pause';
+    btnPauseResume.classList.remove('primary', 'pulse-effect');
+    btnPauseResume.classList.add('secondary');
 
-    btnStart.textContent = "Pause";
-    btnStart.onclick = pauseTimer;
-
+    // Mulai interval
+    clearInterval(timerInterval);
     timerInterval = setInterval(() => {
-        timeLeft--;
-        updateDisplay(timeLeft);
-        if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            timerFinished();
+        if (!isPaused) {
+            timeLeft--;
+            updateDisplay(timeLeft);
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerFinished();
+            }
         }
     }, 1000);
 }
 
-function pauseTimer() {
-    clearInterval(timerInterval);
-    isRunning = false;
-    btnStart.textContent = "Lanjut";
-    btnStart.onclick = startTimer;
-    statusText.textContent = "Timer dipause... Jangan lama-lama ya!";
-    mascotImg.classList.remove('breathing-animation'); // Stop animasi saat pause
+function togglePauseResume() {
+    if (!isRunning) return;
+
+    isPaused = !isPaused;
+    if (isPaused) {
+        btnPauseResume.innerHTML = '<i class="fas fa-play"></i> Resume';
+        btnPauseResume.classList.remove('secondary');
+        btnPauseResume.classList.add('primary', 'pulse-effect');
+        statusText.textContent = "Timer dipause... Jangan lama-lama ya!";
+        mascotImg.classList.remove('breathing-animation');
+    } else {
+        btnPauseResume.innerHTML = '<i class="fas fa-pause"></i> Pause';
+        btnPauseResume.classList.remove('primary', 'pulse-effect');
+        btnPauseResume.classList.add('secondary');
+        statusText.textContent = isStudyMode ? "Ssstt... Fokus mode on! 📚" : "Zzz... Isi ulang energimu 😴";
+        mascotImg.classList.add('breathing-animation');
+    }
 }
 
 function timerFinished() {
-    isRunning = false;
-    timeLeft = undefined;
-    btnStart.textContent = "Mulai";
-    btnStart.onclick = startTimer;
     mascotImg.classList.remove('breathing-animation');
-
     if (isStudyMode) {
+        // Selesai Belajar -> Masuk Istirahat
         isStudyMode = false;
-        // alert("Waktu belajar habis! Saatnya istirahat."); // Optional: Alert browser
-        updateDisplay(breakInput.value * 60);
+        timeLeft = breakInput.value * 60;
+        updateDisplay(timeLeft);
         statusText.textContent = "Hore! Waktunya istirahat sejenak.";
         setMascot(IMAGES.break, false);
+        document.body.style.background = "linear-gradient(135deg, #E3F2FD 0%, #F0F8FF 100%)"; // Biru sejuk
+        // Otomatis mulai timer istirahat (opsional, bisa dibuat manual juga)
+        timerInterval = setInterval(() => {
+             if (!isPaused) {
+                timeLeft--;
+                updateDisplay(timeLeft);
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerFinished(); // Panggil lagi untuk selesai istirahat
+                }
+            }
+        }, 1000);
+
     } else {
-        isStudyMode = true;
+        // Selesai Istirahat -> Selesai Sesi
+        isRunning = false;
         setMascot(IMAGES.wakeup, false);
-        statusText.textContent = "Hoaaahmm... Segar! Ayo gas belajar lagi!";
-        // alert("Istirahat selesai! Kembali fokus yuk!"); // Optional
-        updateDisplay(studyInput.value * 60);
+        statusText.textContent = "Sesi selesai! Hoaaahmm... Segar kembali!";
+        btnPauseResume.innerHTML = '<i class="fas fa-check"></i> Selesai';
+        btnPauseResume.disabled = true; // Nonaktifkan tombol pause
+        // alert("Sesi istirahat selesai!");
     }
-    btnStart.classList.add('pulse-effect'); // Kembalikan efek pulse
 }
 
-function resetTimer() {
+function resetTimerState() {
     clearInterval(timerInterval);
     isRunning = false;
+    isPaused = false;
     timeLeft = undefined;
     isStudyMode = true;
+    
+    // Reset UI elements di focus view (untuk pemakaian berikutnya)
     updateDisplay(studyInput.value * 60);
-    btnStart.textContent = "Mulai Belajar";
-    btnStart.onclick = startTimer;
     setMascot(IMAGES.idle, false);
-    statusText.textContent = "Siap untuk produktif hari ini?";
-    document.body.style.backgroundColor = "#FDF6E3";
-    btnStart.classList.add('pulse-effect');
-    closeAllModals();
+    statusText.textContent = "Siap untuk produktif?";
+    document.body.style.background = "linear-gradient(135deg, #FDF6E3 0%, #FFF0F0 100%)";
+    btnPauseResume.innerHTML = '<i class="fas fa-pause"></i> Pause';
+    btnPauseResume.disabled = false;
 }
+
+
 // ===========================
-// --- 2. FUNGSI SIDEBAR & MODAL ---
+// --- 3. MODALS & NAVIGATION ---
 // ===========================
 
+function openModal(modalId) {
+    mainModalsContainer.classList.remove('hidden');
+    const targetModal = document.getElementById(modalId);
+    modals.forEach(m => m.classList.add('hidden')); // Tutup modal lain dulu
+    if (targetModal) targetModal.classList.remove('hidden');
+}
+
 function closeAllModals() {
+    mainModalsContainer.classList.add('hidden');
     modals.forEach(modal => modal.classList.add('hidden'));
 }
 
-menuItems.forEach(item => {
-    item.addEventListener('click', (e) => {
-        // Hentikan event bubbling agar tidak menutup modal saat diklik
-        e.stopPropagation(); 
-        const targetModalId = item.getAttribute('data-target');
-        const targetModal = document.getElementById(targetModalId);
+// Event Listeners untuk Menu Dashboard
+menuCards.forEach(card => {
+    card.addEventListener('click', () => {
+        const target = card.getAttribute('data-target');
+        openModal(target);
+    });
+});
 
-        // Jika modal yang diklik sudah terbuka, tutup. Jika tidak, tutup semua lalu buka yang baru.
-        if (targetModal && !targetModal.classList.contains('hidden')) {
-             closeAllModals();
-        } else {
-             closeAllModals();
-             if (targetModal) targetModal.classList.remove('hidden');
+// Event Listeners untuk Tombol Pengingat Baru
+reminderBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-reminder');
+        const data = REMINDERS[type];
+        if (data) {
+            reminderImage.src = data.img;
+            reminderTitle.textContent = data.title;
+            reminderMessage.textContent = data.msg;
+            openModal('modal-reminder-popup');
         }
     });
 });
 
-closeModalBtns.forEach(btn => {
-    btn.addEventListener('click', closeAllModals);
+closeModalBtns.forEach(btn => btn.addEventListener('click', closeAllModals));
+mainModalsContainer.addEventListener('click', (e) => {
+    if (e.target === mainModalsContainer) closeAllModals();
 });
 
-// Tutup modal jika klik di luar area modal (pada central container)
-document.querySelector('.central-container').addEventListener('click', (e) => {
-    // Cek apakah yang diklik BUKAN bagian dari modal atau tombol menu
-    if (!e.target.closest('.glass-modal') && !e.target.closest('.menu-item')) {
-        closeAllModals();
-    }
-});
+// Event Listeners Tombol Kontrol Utama
+btnStartFocus.addEventListener('click', startFocusSession);
+btnPauseResume.addEventListener('click', togglePauseResume);
+btnResetToDashboard.addEventListener('click', () => switchView('dashboard'));
 
 
 // ===========================
-// --- 3. FUNGSI MUSIC PLAYER ---
+// --- 4. MUSIC PLAYER ---
 // ===========================
 
-// Generate daftar lagu di HTML
 function loadTracklist() {
     tracklistElement.innerHTML = '';
     TRACKS.forEach((track, index) => {
@@ -217,86 +288,63 @@ function loadTracklist() {
 }
 
 function playTrack(index) {
-    // Jika lagu yang sama diklik, toggle play/pause
-    if (index === currentTrackIndex) {
-        togglePlayPause();
-        return;
-    }
-
-    currentTrackIndex = index;
-    audioPlayer.src = TRACKS[index].src;
-    audioPlayer.load();
-    
-    // Update tampilan UI
-    updatePlayerUI(index);
-    
-    audioPlayer.play().then(() => {
-        isPlaying = true;
-        updatePlayPauseIcon();
-    }).catch(error => {
-        console.error("Playback failed:", error);
-        alert("Gagal memutar audio. Pastikan file audio ada.");
-    });
-}
-
-function togglePlayPause() {
-    if (currentTrackIndex === -1) return; // Belum ada lagu dipilih
-
-    if (audioPlayer.paused) {
-        audioPlayer.play();
-        isPlaying = true;
-    } else {
+    if (index === currentTrackIndex && isPlaying) {
         audioPlayer.pause();
         isPlaying = false;
+    } else {
+        currentTrackIndex = index;
+        audioPlayer.src = TRACKS[index].src;
+        audioPlayer.play();
+        isPlaying = true;
     }
-    updatePlayPauseIcon();
+    updatePlayerUI();
+    updateFocusMusicInfo(); // Update tampilan di mode fokus juga
 }
 
-function updatePlayerUI(index) {
-    // Update list item active state
+function updatePlayerUI() {
     const items = document.querySelectorAll('.track-item');
     items.forEach((item, i) => {
-        item.classList.toggle('active', i === index);
-        const statusText = item.querySelector('.track-status');
-        statusText.textContent = (i === index) ? 'Playing...' : 'Tap to play';
+        const status = item.querySelector('.track-status');
+        if (i === currentTrackIndex) {
+            item.classList.add('active');
+            status.textContent = isPlaying ? 'Playing...' : 'Paused';
+            status.style.color = '#EFA69D';
+        } else {
+            item.classList.remove('active');
+            status.textContent = 'Tap to play';
+            status.style.color = '#999';
+        }
     });
-
-    // Update Mini Player Bar
-    nowPlayingBar.classList.remove('hidden');
-    npTitle.textContent = TRACKS[index].title;
-    npCover.src = TRACKS[index].cover;
 }
 
-function updatePlayPauseIcon() {
-    btnGlobalPause.innerHTML = isPlaying ? '<i class="fas fa-pause"></i>' : '<i class="fas fa-play"></i>';
+// Update tampilan mini player di mode fokus
+function updateFocusMusicInfo() {
+    if (currentTrackIndex !== -1 && isPlaying) {
+        focusMusicInfo.classList.remove('hidden');
+        focusTrackTitle.textContent = TRACKS[currentTrackIndex].title;
+    } else {
+        focusMusicInfo.classList.add('hidden');
+    }
 }
 
-// Event listener ketika lagu selesai
 audioPlayer.addEventListener('ended', () => {
     isPlaying = false;
-    updatePlayPauseIcon();
-    // Optional: Autoplay next track
-    // let nextIndex = (currentTrackIndex + 1) % TRACKS.length;
-    // playTrack(nextIndex);
+    updatePlayerUI();
+    updateFocusMusicInfo();
 });
-
-btnGlobalPause.addEventListener('click', togglePlayPause);
 
 
 // ===========================
-// --- 4. FUNGSI FLOATING NOTES ---
+// --- 5. FLOATING NOTES ---
 // ===========================
 
 function addStickyNote() {
     const text = noteInput.value.trim();
     if (text === "") return;
 
-    // Buat elemen note baru
     const noteDiv = document.createElement('div');
     noteDiv.classList.add('sticky-note');
-
-    // Rotasi acak ringan antara -3deg sampai 3deg agar terlihat natural
-    const randomRotation = Math.random() * 6 - 3;
+    const randomRotation = Math.random() * 4 - 2; // Rotasi lebih halus
     noteDiv.style.setProperty('--rotation', `${randomRotation}deg`);
 
     noteDiv.innerHTML = `
@@ -305,19 +353,17 @@ function addStickyNote() {
         <p>${text.replace(/\n/g, '<br>')}</p>
     `;
 
-    // Fungsi hapus note
     noteDiv.querySelector('.delete-note-btn').addEventListener('click', () => {
         noteDiv.style.opacity = '0';
-        noteDiv.style.transform = 'translateY(20px)';
-        setTimeout(() => noteDiv.remove(), 300); // Hapus setelah animasi selesai
+        noteDiv.style.transform = 'translateY(30px) scale(0.9)';
+        setTimeout(() => noteDiv.remove(), 300);
     });
 
-    // Tambahkan ke container (prepend agar muncul paling atas)
     notesContainer.prepend(noteDiv);
-
-    // Reset input dan tutup modal
     noteInput.value = '';
     closeAllModals();
+    // Jika catatan dibuat dari dashboard, otomatis pindah ke mode fokus untuk melihatnya (opsional)
+    // if (!dashboardView.classList.contains('hidden')) { switchView('focus'); }
 }
 
 btnAddNote.addEventListener('click', addStickyNote);
@@ -325,15 +371,9 @@ btnAddNote.addEventListener('click', addStickyNote);
 
 // --- INISIALISASI AWAL ---
 init();
-
 function init() {
-    updateDisplay(studyInput.value * 60);
     loadTracklist();
-    
-    // Event listener tombol utama
-    btnStart.onclick = startTimer;
-    btnReset.onclick = resetTimer;
-
-    // Pastikan audio player volume tidak terlalu keras di awal
-    audioPlayer.volume = 0.5;
+    audioPlayer.volume = 0.6;
+    // Pastikan tampilan awal adalah dashboard
+    switchView('dashboard');
 }
