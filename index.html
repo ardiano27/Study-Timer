@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MeowFocus - Ultimate Study Companion</title>
+    <title>MeowFocus - Study Timer</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
@@ -12,7 +12,28 @@
 <body>
 
     <div class="main-wrapper">
+<div class="login-view glass-effect" id="login-view">
+            <img src="assets/photo/wonder2.png" class="login-corner-cat" alt="Thinking Cat">
+            
+            <header class="login-header">
+                <h1>Meowdy!</h1>
+                <p>Siap mencetak prestasi hari ini?</p>
+            </header>
 
+            <form class="login-form" onsubmit="event.preventDefault(); performLogin();">
+                <div class="input-group login-input">
+                    <label for="username"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="username" placeholder="Isi nama kerenmu..." required>
+                </div>
+                <div class="input-group login-input">
+                    <label for="password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="Rahasia..." required>
+                </div>
+                <button type="submit" id="btn-login" class="btn primary pulse-effect full-width">
+                    Masuk ke Dunia Produktif <i class="fas fa-paw"></i>
+                </button>
+            </form>
+        </div>
         <div class="dashboard-intro" id="dashboard-view">
             <header class="dashboard-header">
                 <h1>Hai, MeowFocus di sini! 👋</h1>
@@ -83,7 +104,38 @@
 
 
         <div class="modals-container hidden" id="main-modals-container">
-            
+            <div id="modal-streak" class="glass-modal streak-modal hidden">
+                <div class="modal-header-row">
+                    <h3>Statistik Ambis 📊</h3>
+                    <button class="btn-icon-close btn-close-modal"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div class="streak-stats-row">
+                    <div class="streak-box">
+                            <div class="streak-icon-bg"><i class="far fa-clock"></i></div>
+                            <span class="streak-label">HARI INI</span>
+                            <strong class="streak-value">0m</strong>
+                    </div>
+                        <div class="streak-box">
+                            <div class="streak-icon-bg fire"><i class="fas fa-fire"></i></div>
+                            <span class="streak-label">STREAK</span>
+                            <strong class="streak-value">1 Hari</strong>
+                    </div>
+                </div>
+
+                <div class="heatmap-section">
+                    <span class="streak-label">KEAKTIFAN (30 HARI TERAKHIR)</span>
+                    <div class="heatmap-grid">
+                        <div class="heat-box"></div><div class="heat-box active-low"></div><div class="heat-box"></div><div class="heat-box active-mid"></div><div class="heat-box"></div><div class="heat-box active-high"></div><div class="heat-box"></div>
+                        <div class="heat-box active-mid"></div><div class="heat-box"></div><div class="heat-box active-high"></div><div class="heat-box"></div><div class="heat-box active-low"></div><div class="heat-box"></div><div class="heat-box active-mid"></div>
+                        <div class="heat-box"></div><div class="heat-box active-high"></div><div class="heat-box"></div><div class="heat-box active-low"></div><div class="heat-box"></div><div class="heat-box active-mid"></div><div class="heat-box today"></div>
+                        </div>
+                </div>
+
+                <div class="quote-box-dark">
+                    "Konsistensi adalah kunci. Gas terus, jangan kasih kendor!" 🚀
+                </div>
+            </div>
             <div id="modal-timer" class="glass-modal settings-modal hidden">
                 <h3>🕒 Mulai Sesi Fokus</h3>
                 <div class="settings-panel">
@@ -96,7 +148,7 @@
                         <input type="number" id="break-time" value="10" min="1">
                     </div>
                 </div>
-                <button id="btn-start-focus" class="btn primary pulse-effect" style="width: 100%; margin-top: 20px;">Mulai Belajar Sekarang!</button>
+                <button id="btn-start-focus" class="btn primary pulse-effect" style="width: 100%; margin-top: 30px;">Mulai Belajar Sekarang!</button>
                 <button class="btn-close-modal">Batal</button>
             </div>
 

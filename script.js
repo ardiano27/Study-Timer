@@ -1,5 +1,6 @@
 // --- ELEMEN DOM ---
 // Views
+const loginView = document.getElementById('login-view');
 const dashboardView = document.getElementById('dashboard-view');
 const focusView = document.getElementById('focus-view');
 const mainModalsContainer = document.getElementById('main-modals-container');
@@ -79,15 +80,21 @@ const TRACKS = [
 
 function switchView(view) {
     closeAllModals();
-    if (view === 'focus') {
-        dashboardView.classList.add('hidden');
+    
+    // Reset semua view ke hidden dulu
+    loginView.classList.add('hidden');
+    dashboardView.classList.add('hidden');
+    focusView.classList.add('hidden');
+
+    if (view === 'login') {
+        loginView.classList.remove('hidden');
+    } else if (view === 'focus') {
         focusView.classList.remove('hidden');
-        // Update info musik di tampilan fokus
         updateFocusMusicInfo();
     } else {
+        // Default ke dashboard
         dashboardView.classList.remove('hidden');
-        focusView.classList.add('hidden');
-        resetTimerState(); // Reset timer jika kembali ke dashboard
+        resetTimerState();
     }
 }
 
@@ -368,6 +375,25 @@ function addStickyNote() {
 
 btnAddNote.addEventListener('click', addStickyNote);
 
+function performLogin() {
+    const usernameInput = document.getElementById('username');
+    // (Di sini kamu bisa menambahkan validasi password sungguhan nanti)
+    
+    if (usernameInput.value.trim() !== "") {
+        // 1. Pindah dari Login ke Dashboard
+        switchView('dashboard');
+        
+        // 2. Tampilkan Modal Streak sebagai sambutan (beri sedikit delay agar transisi halus)
+        setTimeout(() => {
+            openModal('modal-streak');
+             // Opsional: Ganti judul di dashboard dengan nama user
+             document.querySelector('.dashboard-header h1').innerHTML = `Hai, ${usernameInput.value.trim()}! 窓`;
+        }, 300);
+
+    } else {
+        alert("Isi username-mu dulu dong, biar kita kenal! 園");
+    }
+}
 
 // --- INISIALISASI AWAL ---
 init();
@@ -375,5 +401,5 @@ function init() {
     loadTracklist();
     audioPlayer.volume = 0.6;
     // Pastikan tampilan awal adalah dashboard
-    switchView('dashboard');
+    switchView('login');
 }
